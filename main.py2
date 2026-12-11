@@ -1,0 +1,344 @@
+class DeliveryAddress:
+    def __init__(self, city, street, building_number):
+        self.city = city
+        self.street = street
+        self.building_number = building_number
+
+    def get_full_address(self):
+        return "{} {}, {}".format(self.building_number, self.street, self.city)
+
+    def copy(self):
+        return DeliveryAddress(self.city, self.street, self.building_number)
+
+
+class Shipment:
+    def __init__(self, tracking_code, description, weight,
+                 delivery_fee, destination, delivery_address):
+        self.__tracking_code = tracking_code
+        self.__description = ""
+        self.__weight = 0
+        self.__delivery_fee = 0
+        self.__destination = ""
+        self.__delivery_address = delivery_address
+
+        self.set_description(description)
+        self.set_weight(weight)
+        self.__set_delivery_fee(delivery_fee)
+        self.set_destination(destination)
+
+    def get_tracking_code(self):
+        return self.__tracking_code
+
+    def get_description(self):
+        return self.__description
+
+    def get_weight(self):
+        return self.__weight
+
+    def get_delivery_fee(self):
+        return self.__delivery_fee
+
+    def get_destination(self):
+        return self.__destination
+
+    def get_delivery_address(self):
+        return self.__delivery_address
+
+    def set_description(self, description):
+        if description.strip() != "":
+            self.__description = description.strip()
+            return True
+        print("Error: Description cannot be empty or whitespace.")
+        return False
+
+    def set_weight(self, weight):
+        if weight > 0:
+            self.__weight = weight
+            return True
+        print("Error: Weight must be greater than 0.")
+        return False
+
+    def set_destination(self, destination):
+        if destination.strip() != "":
+            self.__destination = destination.strip()
+            return True
+        print("Error: Destination cannot be empty or whitespace.")
+        return False
+
+    def set_delivery_address(self, delivery_address):
+        self.__delivery_address = delivery_address
+
+    def __set_delivery_fee(self, delivery_fee):
+        if delivery_fee > 0:
+            self.__delivery_fee = delivery_fee
+            return True
+        print("Error: Delivery fee must be greater than 0.")
+        return False
+
+    def get_estimated_cost(self):
+        return self.__delivery_fee + (self.__weight * 5)
+
+    def update_delivery_fee(self, new_fee):
+        return self.__set_delivery_fee(new_fee)
+
+    def _print_common(self):
+        print("Tracking Code :", self.__tracking_code)
+        print("Description   :", self.__description)
+        print("Weight        : {:g} KG".format(self.__weight))
+        print("Delivery Fee  : {:g} EGP".format(self.__delivery_fee))
+
+    def print_shipment(self):
+        print("Shipment")
+        print()
+        self._print_common()
+        print("Estimated Cost: {:g} EGP".format(self.get_estimated_cost()))
+
+
+class StandardShipment(Shipment):
+    def __init__(self, tracking_code, description, weight,
+                 delivery_fee, destination, delivery_address):
+        super().__init__(tracking_code, description, weight,
+                         delivery_fee, destination, delivery_address)
+
+    def print_shipment(self):
+        print("Standard Shipment")
+        print()
+        self._print_common()
+        print("Estimated Cost: {:g} EGP".format(self.get_estimated_cost()))
+
+
+class ExpressShipment(Shipment):
+    def __init__(self, tracking_code, description, weight,
+                 delivery_fee, destination, delivery_address, extra_fee):
+        super().__init__(tracking_code, description, weight,
+                         delivery_fee, destination, delivery_address)
+        self.__extra_fee = 0
+        self.set_extra_fee(extra_fee)
+
+    def get_extra_fee(self):
+        return self.__extra_fee
+
+    def set_extra_fee(self, extra_fee):
+        if extra_fee >= 0:
+            self.__extra_fee = extra_fee
+            return True
+        print("Error: Extra fee must be greater than or equal to 0.")
+        return False
+
+    def get_estimated_cost(self):
+        return super().get_estimated_cost() + self.__extra_fee
+
+    def print_shipment(self):
+        print("Express Shipment")
+        print()
+        self._print_common()
+        print("Extra Fee     : {:g} EGP".format(self.__extra_fee))
+        print("Estimated Cost: {:g} EGP".format(self.get_estimated_cost()))
+
+
+class InternationalShipment(Shipment):
+    def __init__(self, tracking_code, description, weight,
+                 delivery_fee, destination, delivery_address,
+                 destination_country, customs_fee):
+        super().__init__(tracking_code, description, weight,
+                         delivery_fee, destination, delivery_address)
+        self.__destination_country = ""
+        self.__customs_fee = 0
+        self.set_destination_country(destination_country)
+        self.set_customs_fee(customs_fee)
+
+    def get_destination_country(self):
+        return self.__destination_country
+
+    def get_customs_fee(self):
+        return self.__customs_fee
+
+    def set_destination_country(self, destination_country):
+        if destination_country.strip() != "":
+            self.__destination_country = destination_country.strip()
+            return True
+        print("Error: Destination country cannot be empty or whitespace.")
+        return False
+
+    def set_customs_fee(self, customs_fee):
+        if customs_fee >= 0:
+            self.__customs_fee = customs_fee
+            return True
+        print("Error: Customs fee must be greater than or equal to 0.")
+        return False
+
+    def get_estimated_cost(self):
+        return super().get_estimated_cost() + self.__customs_fee
+
+    def print_shipment(self):
+        print("International Shipment")
+        print()
+        print("Tracking Code :", self.get_tracking_code())
+        print("Description         :", self.get_description())
+        print("Weight              : {:g} KG".format(self.get_weight()))
+        print("Delivery Fee        : {:g} EGP".format(self.get_delivery_fee()))
+        print("Destination Country :", self.__destination_country)
+        print("Customs Fee         : {:g} EGP".format(self.__customs_fee))
+        print("Estimated Cost      : {:g} EGP".format(self.get_estimated_cost()))
+
+
+class DeliveryCenter:
+    MAX_SHIPMENTS = 20
+
+    def __init__(self, center_name):
+        self.__center_name = center_name
+        self.__shipments = [None] * DeliveryCenter.MAX_SHIPMENTS
+
+    def get_center_name(self):
+        return self.__center_name
+
+    def get_shipment(self, index):
+        if 0 <= index < DeliveryCenter.MAX_SHIPMENTS:
+            return self.__shipments[index]
+        return None
+
+    def set_shipment(self, index, shipment):
+        if 0 <= index < DeliveryCenter.MAX_SHIPMENTS:
+            self.__shipments[index] = shipment
+
+    def get_shipment_by_code(self, tracking_code):
+        for shipment in self.__shipments:
+            if shipment is not None and shipment.get_tracking_code() == tracking_code:
+                return shipment
+        return None
+
+    def add_shipment(self, shipment):
+        if self.get_shipment_by_code(shipment.get_tracking_code()) is not None:
+            print("A shipment with this tracking code already exists.")
+            return False
+        for i in range(DeliveryCenter.MAX_SHIPMENTS):
+            if self.__shipments[i] is None:
+                self.__shipments[i] = shipment
+                print("Shipment Added Successfully.")
+                return True
+        print("Delivery center is full.")
+        return False
+
+    def remove_shipment(self, tracking_code):
+        for i in range(DeliveryCenter.MAX_SHIPMENTS):
+            shipment = self.__shipments[i]
+            if shipment is not None and shipment.get_tracking_code() == tracking_code:
+                self.__shipments[i] = None
+                return True
+        return False
+
+    def print_all_shipments(self):
+        print("=" * 42)
+        print("Delivery Center :", self.__center_name)
+        print("=" * 42)
+
+        is_first = True
+        for i in range(DeliveryCenter.MAX_SHIPMENTS):
+            shipment = self.get_shipment(i)
+            if shipment is not None:
+                if not is_first:
+                    print()
+                    print("-" * 42)
+                    print()
+                shipment.print_shipment()
+                is_first = False
+
+        if is_first:
+            print("No shipments available.")
+
+
+def read_text(message):
+    text = input(message)
+    while text.strip() == "":
+        print("Error: This field cannot be empty.")
+        text = input(message)
+    return text
+
+
+def read_number(message):
+    # keeps asking until the user types a valid number (e.g. 3 or 2.75)
+    while True:
+        text = input(message).strip()
+        try:
+            return float(text)
+        except ValueError:
+            print("Error: Please enter a number only (for example 80).")
+
+
+def read_positive(message):
+    value = read_number(message)
+    while value <= 0:
+        print("Error: Value must be greater than 0.")
+        value = read_number(message)
+    return value
+
+
+def read_non_negative(message):
+    value = read_number(message)
+    while value < 0:
+        print("Error: Value must be greater than or equal to 0.")
+        value = read_number(message)
+    return value
+
+
+def main():
+    name = read_text("Enter Delivery Center Name:\n")
+    center = DeliveryCenter(name)
+    print()
+
+    print("Standard Shipment")
+    code1 = read_text("Tracking Code: ")
+    desc1 = read_text("Description: ")
+    weight1 = read_positive("Weight: ")
+    fee1 = read_positive("Delivery Fee: ")
+    standard = StandardShipment(code1, desc1, weight1, fee1, name, None)
+    print()
+
+    print("Express Shipment")
+    code2 = read_text("Tracking Code: ")
+    desc2 = read_text("Description: ")
+    weight2 = read_positive("Weight: ")
+    fee2 = read_positive("Delivery Fee: ")
+    extra = read_non_negative("Extra Fee: ")
+    express = ExpressShipment(code2, desc2, weight2, fee2, name, None, extra)
+    print()
+
+    print("International Shipment")
+    code3 = read_text("Tracking Code: ")
+    desc3 = read_text("Description: ")
+    weight3 = read_positive("Weight: ")
+    fee3 = read_positive("Delivery Fee: ")
+    country = read_text("Destination Country: ")
+    customs = read_non_negative("Customs Fee: ")
+    international = InternationalShipment(code3, desc3, weight3, fee3,
+                                          country, None, country, customs)
+    print()
+
+    center.add_shipment(standard)
+    center.add_shipment(express)
+    center.add_shipment(international)
+    print()
+
+    center.print_all_shipments()
+    print()
+
+    search_code = input("Enter tracking code to search: ")
+    found = center.get_shipment_by_code(search_code)
+    print()
+    if found is not None:
+        found.print_shipment()
+    else:
+        print("Shipment not found.")
+    print()
+
+    remove_code = input("Enter tracking code to remove: ")
+    if center.remove_shipment(remove_code):
+        print("Shipment removed successfully.")
+    else:
+        print("Shipment not found.")
+    print()
+
+    center.print_all_shipments()
+
+
+main()
